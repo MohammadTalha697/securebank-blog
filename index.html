@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SecureBank — Medium Blog Post</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1a1a;
+    --ink-light: #555;
+    --ink-muted: #888;
+    --border: #e8e8e8;
+    --accent: #1a6b4a;
+    --accent-light: #e8f5ee;
+    --accent-warm: #d4a843;
+    --danger: #c0392b;
+    --danger-light: #fdf3f2;
+    --bg: #fafaf8;
+    --card: #ffffff;
+  }
+
+  body {
+    background: var(--bg);
+    font-family: 'Source Serif 4', Georgia, serif;
+    color: var(--ink);
+    line-height: 1.8;
+    font-size: 18px;
+  }
+
+  /* ── Top bar ── */
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(250,250,248,0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem;
+    height: 56px;
+  }
+  .topbar-logo { font-family:'Playfair Display',serif; font-size:1.4rem; font-weight:700; color:var(--ink); letter-spacing:-0.5px; }
+  .topbar-right { display:flex; gap:1rem; align-items:center; }
+  .tag-pill { background:var(--accent-light); color:var(--accent); font-size:0.72rem; font-family:monospace; padding:3px 10px; border-radius:99px; font-weight:600; letter-spacing:.3px; }
+
+  /* ── Hero ── */
+  .hero {
+    max-width: 740px;
+    margin: 64px auto 0;
+    padding: 0 2rem;
+  }
+  .hero-category {
+    font-size: 0.75rem;
+    font-family: monospace;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 1.2rem;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.18;
+    font-weight: 700;
+    letter-spacing: -1px;
+    color: var(--ink);
+    margin-bottom: 1rem;
+  }
+  .hero h1 em { font-style: italic; color: var(--accent); }
+  .hero-subtitle {
+    font-size: 1.1rem;
+    color: var(--ink-light);
+    font-weight: 300;
+    font-style: italic;
+    margin-bottom: 2rem;
+    border-left: 3px solid var(--accent-warm);
+    padding-left: 1rem;
+  }
+
+  .byline {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.2rem 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0.5rem;
+  }
+  .avatar-stack { display:flex; }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 2px solid #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 700; color: #fff;
+    margin-left: -8px;
+    font-family: monospace;
+  }
+  .avatar:first-child { margin-left: 0; }
+  .byline-meta { font-size: 0.85rem; color: var(--ink-muted); }
+  .byline-meta strong { color: var(--ink); display:block; font-size:0.9rem; }
+  .read-time { margin-left:auto; font-size:0.8rem; color:var(--ink-muted); font-family:monospace; }
+
+  /* ── Cover image ── */
+  .cover {
+    max-width: 900px;
+    margin: 2.5rem auto;
+    padding: 0 2rem;
+  }
+  .cover-visual {
+    border-radius: 8px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0d2b1e 0%, #1a6b4a 50%, #0d4a2e 100%);
+    height: 340px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .cover-grid {
+    position:absolute; inset:0;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.04) 39px, rgba(255,255,255,0.04) 40px),
+                      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.04) 39px, rgba(255,255,255,0.04) 40px);
+  }
+  .cover-text {
+    position: relative;
+    text-align: center;
+    color: #fff;
+  }
+  .cover-text .lock { font-size: 4rem; margin-bottom: 0.5rem; }
+  .cover-text h2 { font-family:'Playfair Display',serif; font-size:2rem; font-style:italic; font-weight:400; opacity:.9; }
+  .cover-text p { font-family:monospace; font-size:0.75rem; opacity:.5; margin-top:.5rem; letter-spacing:2px; text-transform:uppercase; }
+
+  /* ── Article body ── */
+  .article {
+    max-width: 740px;
+    margin: 0 auto;
+    padding: 0 2rem 6rem;
+  }
+
+  .article p {
+    margin-bottom: 1.4rem;
+    color: #2c2c2c;
+    font-weight: 300;
+  }
+
+  .article h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 3rem 0 1rem;
+    letter-spacing: -0.5px;
+  }
+
+  .article h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 2rem 0 0.6rem;
+    font-style: italic;
+  }
+
+  /* Pull quote */
+  .pullquote {
+    margin: 2.5rem 0;
+    padding: 1.5rem 2rem;
+    border-left: 4px solid var(--accent-warm);
+    background: #fffdf4;
+    border-radius: 0 8px 8px 0;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-style: italic;
+    color: var(--ink);
+    line-height: 1.6;
+  }
+
+  /* Attack/defense card */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin: 2rem 0;
+  }
+  @media(max-width:600px){ .compare-grid { grid-template-columns: 1fr; } }
+  .compare-card {
+    border-radius: 8px;
+    padding: 1.2rem 1.4rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .compare-card.attack {
+    background: var(--danger-light);
+    border: 1px solid #f5c6c2;
+  }
+  .compare-card.defend {
+    background: var(--accent-light);
+    border: 1px solid #b2d8c4;
+  }
+  .compare-card .card-label {
+    font-family: monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .compare-card.attack .card-label { color: var(--danger); }
+  .compare-card.defend .card-label { color: var(--accent); }
+  .compare-card p { margin: 0; color: var(--ink); font-weight: 400; font-size: 0.88rem; }
+
+  /* Code snippet */
+  .code-block {
+    background: #0d1117;
+    border-radius: 8px;
+    padding: 1.2rem 1.4rem;
+    margin: 1.5rem 0;
+    overflow-x: auto;
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: #c9d1d9;
+  }
+  .code-block .comment { color: #6e7681; }
+  .code-block .keyword { color: #ff7b72; }
+  .code-block .string { color: #a5d6ff; }
+  .code-block .fn { color: #d2a8ff; }
+
+  /* Tech stack badge row */
+  .stack-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 1.5rem 0;
+  }
+  .stack-badge {
+    background: #f0f0ee;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 4px 12px;
+    font-family: monospace;
+    font-size: 0.78rem;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* Team section */
+  .team-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  @media(max-width:540px){ .team-grid { grid-template-columns: 1fr; } }
+  .team-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+  }
+  .team-avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 700; color: #fff;
+    flex-shrink: 0;
+    font-family: monospace;
+  }
+  .team-info { font-size: 0.85rem; }
+  .team-info strong { display: block; color: var(--ink); margin-bottom: 2px; }
+  .team-info span { color: var(--ink-muted); font-size: 0.78rem; }
+
+  /* Divider */
+  .divider {
+    text-align: center;
+    margin: 2.5rem 0;
+    color: var(--ink-muted);
+    font-size: 1.2rem;
+    letter-spacing: 8px;
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    max-width: 740px;
+    margin: 0 auto;
+    padding: 2rem 2rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  footer p { font-size: 0.82rem; color: var(--ink-muted); }
+  .footer-tags { display:flex; gap:0.5rem; flex-wrap:wrap; }
+  .footer-tag {
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 3px 12px;
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    cursor: pointer;
+  }
+  .footer-tag:hover { border-color: var(--accent); color:var(--accent); }
+
+  /* Animations */
+  .hero, .cover, .article > * { opacity: 0; transform: translateY(20px); animation: fadeUp 0.6s ease forwards; }
+  .hero { animation-delay: 0.1s; }
+  .cover { animation-delay: 0.25s; }
+  .article > *:nth-child(1) { animation-delay: 0.35s; }
+  .article > *:nth-child(2) { animation-delay: 0.4s; }
+  .article > *:nth-child(3) { animation-delay: 0.45s; }
+  .article > *:nth-child(n+4) { animation-delay: 0.5s; }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<nav class="topbar">
+  <div class="topbar-logo">Medium</div>
+  <div class="topbar-right">
+    <span class="tag-pill">FAST-NUCES · 2026</span>
+    <span class="tag-pill">Information Security</span>
+  </div>
+</nav>
+
+<!-- Hero -->
+<header class="hero">
+  <p class="hero-category">🔐 Cybersecurity · Student Project · Web Security</p>
+  <h1>We Built a Banking App That Hacks <em>Itself</em></h1>
+  <p class="hero-subtitle">
+    SecureBank is a university project where we showed real attacks — SQL injection, XSS, CSRF — happening live. Then we stopped them. Here's what we learned.
+  </p>
+  <div class="byline">
+    <div class="avatar-stack">
+      <div class="avatar" style="background:#1a6b4a;">MT</div>
+      <div class="avatar" style="background:#1a5a8a;">AH</div>
+      <div class="avatar" style="background:#7a3c8a;">HH</div>
+      <div class="avatar" style="background:#8a5c1a;">HA</div>
+    </div>
+    <div class="byline-meta">
+      <strong>Mohammad Talha, Abdul Hadi, Huzaifa Hammad &amp; Haider Abbas</strong>
+      FAST-NUCES · Section 6C · Information Security Semester Project
+    </div>
+    <div class="read-time">⏱ 6 min read</div>
+  </div>
+</header>
+
+<!-- Cover image -->
+<div class="cover">
+  <div class="cover-visual">
+    <div class="cover-grid"></div>
+    <div class="cover-text">
+      <div class="lock">🏦</div>
+      <h2>SecureBank — Attack Lab</h2>
+      <p>Flask · SQLite · AES · CSRF · XSS · SQL Injection</p>
+    </div>
+  </div>
+</div>
+
+<!-- Article -->
+<article class="article">
+
+  <p>
+    Most university security projects end up as a PDF. Ours ended up as a web application that can attack itself. <strong>SecureBank</strong> is a banking app we built from scratch as our Information Security semester project at FAST-NUCES Chiniot-Faisalabad. The twist? You can flip a switch and watch real attacks play out in real time — then flip it back and see every attack get blocked.
+  </p>
+
+  <p>
+    It sounds simple. It was not. This post walks through what we built, how the attacks actually work, and what defending against them really looks like in code.
+  </p>
+
+  <div class="pullquote">
+    "The goal was to build something that shows how attacks work — not just describe them."
+  </div>
+
+  <!-- ───────────────────────────── -->
+  <h2>The Big Idea: Two Modes, One App</h2>
+
+  <p>
+    The app runs in two modes you can switch between at any time. <strong>Attack Mode</strong> turns all the defenses off. Real vulnerabilities are active. You can inject SQL into the login form, post a malicious script in the messages page, and trigger a fake bank transfer from another website. <strong>Secure Mode</strong> turns every defense on. The same attacks get stopped cold.
+  </p>
+
+  <p>
+    We built this contrast on purpose — you can open your browser's DevTools and watch the differences in response headers, database queries, and behavior. Learning security by seeing it break is very different from reading about it.
+  </p>
+
+  <div class="stack-row">
+    <span class="stack-badge">Python Flask</span>
+    <span class="stack-badge">SQLite</span>
+    <span class="stack-badge">pycryptodome</span>
+    <span class="stack-badge">AES-128</span>
+    <span class="stack-badge">DES</span>
+    <span class="stack-badge">SHA-512</span>
+    <span class="stack-badge">HTML/CSS/JS</span>
+  </div>
+
+  <!-- ───────────────────────────── -->
+  <h2>Attack 1: SQL Injection</h2>
+
+  <p>
+    This is one of the oldest and most common web attacks. The login form sends your username to the database as part of a query. In attack mode, the app builds that query by directly pasting your input into the SQL string:
+  </p>
+
+  <div class="code-block">
+<span class="comment"># Attack mode — dangerous</span>
+query = <span class="string">f"SELECT * FROM users WHERE username = '<span style="color:#ff7b72;">{input}</span>'"</span>
+
+<span class="comment"># If you type:  admin'--</span>
+<span class="comment"># The query becomes:</span>
+<span class="comment"># SELECT * FROM users WHERE username = 'admin'--'</span>
+<span class="comment"># The -- comments out the password check. You're in.</span>
+  </div>
+
+  <div class="compare-grid">
+    <div class="compare-card attack">
+      <div class="card-label">💀 Attack Mode</div>
+      <p>User types <code>admin'--</code> as username. The password check is commented out. Login succeeds with no password needed.</p>
+    </div>
+    <div class="compare-card defend">
+      <div class="card-label">🛡 Secure Mode</div>
+      <p>We use parameterized queries. The input is passed as a value, not part of the query string. The database escapes it automatically.</p>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────── -->
+  <h2>Attack 2: Cross-Site Scripting (XSS)</h2>
+
+  <p>
+    XSS is when someone injects a script into a page and it runs in other users' browsers. Our messages page lets users post text. In attack mode, whatever you type gets stored as raw HTML and rendered directly.
+  </p>
+
+  <p>
+    If you post <code>&lt;script&gt;alert('hacked')&lt;/script&gt;</code>, every user who opens that messages page will see that alert pop up. In a real attack this would steal session tokens, redirect users to phishing pages, or silently log keystrokes.
+  </p>
+
+  <div class="compare-grid">
+    <div class="compare-card attack">
+      <div class="card-label">💀 Attack Mode</div>
+      <p>Script tags stored as-is. Every visitor's browser executes the injected JavaScript.</p>
+    </div>
+    <div class="compare-card defend">
+      <div class="card-label">🛡 Secure Mode</div>
+      <p>Python's <code>html.escape()</code> converts <code>&lt;</code> and <code>&gt;</code> to harmless text. The browser shows the tag — it never runs it.</p>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────── -->
+  <h2>Attack 3: CSRF — The Invisible Request</h2>
+
+  <p>
+    CSRF is the sneaky one. We built a separate fake webpage — disguised as a prize voucher site — that sits outside the banking app. When a logged-in user visits that fake page and clicks a button, it silently sends a bank transfer request on their behalf. The bank server sees a valid logged-in session and processes it. The user never knew.
+  </p>
+
+  <div class="pullquote">
+    "The attack works because the server doesn't check where the request came from — only that you're logged in."
+  </div>
+
+  <div class="compare-grid">
+    <div class="compare-card attack">
+      <div class="card-label">💀 Attack Mode</div>
+      <p>Fake page posts a transfer form. Server accepts it — the session cookie proves you're logged in. Money moved.</p>
+    </div>
+    <div class="compare-card defend">
+      <div class="card-label">🛡 Secure Mode</div>
+      <p>Every transfer form includes a secret CSRF token generated when the page loaded. Fake pages don't have it. Server returns 403.</p>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────── -->
+  <h2>Passwords &amp; Role-Based Access</h2>
+
+  <p>
+    Passwords are never stored as plain text in our database. When a user registers, their password goes through <strong>SHA-512 hashing</strong> before it's saved. Even if someone dumped the database, they'd see only hashes — not usable passwords.
+  </p>
+
+  <p>
+    We also built two roles: <strong>admin</strong> and <strong>user</strong>. Normal users (alice, bob) can only see their own dashboard. The <code>/admin</code> route checks the role stored in the session and returns a 403 error for anyone who isn't an admin. No workarounds.
+  </p>
+
+  <!-- ───────────────────────────── -->
+  <h2>The Crypto Lab: AES vs DES</h2>
+
+  <p>
+    We added an interactive cryptography section inside the app. You type any text, choose AES-128 or DES, and the app encrypts it on the server using the pycryptodome library. The decryption form auto-fills with the ciphertext, key, and IV so you can verify the round-trip works.
+  </p>
+
+  <div class="compare-grid">
+    <div class="compare-card defend">
+      <div class="card-label">✅ AES-128</div>
+      <p>128-bit key. Current global standard. Never cracked. Still the right choice for anything you want to actually protect.</p>
+    </div>
+    <div class="compare-card attack">
+      <div class="card-label">⚠️ DES (Legacy)</div>
+      <p>56-bit key. Broken in 1999. Modern hardware can brute-force it in under 24 hours. We show it so you can see why it was retired.</p>
+    </div>
+  </div>
+
+  <p>
+    The SHA-512 section at the bottom lets you hash any string and see the full output. Good for understanding what "hashing" actually looks like — a fixed-length fingerprint that you can't reverse.
+  </p>
+
+  <!-- ───────────────────────────── -->
+  <h2>Security Headers — The Invisible Shield</h2>
+
+  <p>
+    Most people never notice HTTP response headers. They're invisible — but they tell your browser exactly what it's allowed to do with the page. In secure mode, every response from SecureBank includes these:
+  </p>
+
+  <div class="code-block">
+X-Frame-Options: DENY              <span class="comment"># Can't be embedded in iframes → stops clickjacking</span>
+X-Content-Type-Options: nosniff   <span class="comment"># Browser won't guess the content type</span>
+X-XSS-Protection: 1; mode=block   <span class="comment"># Browser's built-in XSS filter enabled</span>
+Content-Security-Policy: ...       <span class="comment"># Restricts script/style sources</span>
+Referrer-Policy: ...               <span class="comment"># Controls what referrer info is sent</span>
+  </div>
+
+  <p>
+    The session cookie is set with <code>HttpOnly</code> (JavaScript can't read it) and <code>SameSite=Lax</code> (it won't travel with cross-origin requests). In attack mode, all of these are removed. You can open DevTools → Network and see the difference instantly.
+  </p>
+
+  <!-- ───────────────────────────── -->
+  <h2>What We'd Do Differently</h2>
+
+  <p>
+    This was a semester project, so some things were scoped out on purpose. Here's what we'd add with more time:
+  </p>
+
+  <p>
+    <strong>HTTPS everywhere.</strong> The app runs over HTTP locally. In any real deployment, every page must be served over TLS and the session cookie needs the <code>Secure</code> flag set.
+  </p>
+
+  <p>
+    <strong>Rate limiting on login.</strong> Right now there's nothing stopping someone from trying thousands of passwords. A real app locks accounts after a few failed attempts.
+  </p>
+
+  <p>
+    <strong>Two-factor authentication.</strong> SHA-512 hashing is good, but 2FA is the next layer. A stolen password alone shouldn't be enough.
+  </p>
+
+  <p>
+    <strong>A real database in production.</strong> SQLite is perfect for demos. PostgreSQL or MySQL would handle concurrent users and proper access controls for a live deployment.
+  </p>
+
+  <div class="divider">· · ·</div>
+
+  <!-- ───────────────────────────── -->
+  <h2>The Team</h2>
+
+  <div class="team-grid">
+    <div class="team-card">
+      <div class="team-avatar" style="background:#1a6b4a;">MT</div>
+      <div class="team-info">
+        <strong>Mohammad Talha</strong>
+        <span>23F-0661 · Frontend UI — login, dashboard, messages pages</span>
+      </div>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar" style="background:#1a5a8a;">AH</div>
+      <div class="team-info">
+        <strong>Abdul Hadi</strong>
+        <span>23F-0743 · Flask backend, routing, DB design, SQL injection &amp; CSRF</span>
+      </div>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar" style="background:#7a3c8a;">HH</div>
+      <div class="team-info">
+        <strong>Huzaifa Hammad</strong>
+        <span>23F-0514 · Crypto lab — AES, DES, SHA-512 integration</span>
+      </div>
+    </div>
+    <div class="team-card">
+      <div class="team-avatar" style="background:#8a5c1a;">HA</div>
+      <div class="team-info">
+        <strong>Haider Abbas</strong>
+        <span>23F-0632 · Security headers, cookie flags, access control &amp; testing</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider">· · ·</div>
+
+  <p>
+    The best way to understand security is to break something first. SecureBank gave us exactly that — a safe sandbox where we could watch real attacks land, understand why they work, and then build the defenses ourselves. Every line of fix code means more than any textbook definition.
+  </p>
+
+  <p>
+    If you're studying web security and want to see these attacks in action rather than just reading about them, build something like this. The gap between "I know what SQL injection is" and "I watched it bypass my login form" is enormous.
+  </p>
+
+</article>
+
+<!-- Footer -->
+<footer>
+  <p>📍 FAST-NUCES Chiniot-Faisalabad · Section 6C · May 2026</p>
+  <div class="footer-tags">
+    <span class="footer-tag">Security</span>
+    <span class="footer-tag">Web Dev</span>
+    <span class="footer-tag">Python</span>
+    <span class="footer-tag">OWASP</span>
+    <span class="footer-tag">Flask</span>
+    <span class="footer-tag">Student Project</span>
+  </div>
+</footer>
+
+</body>
+</html>
